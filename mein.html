@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>アイス選択ボタン</title>
+
+<style>
+    body {
+        background-color: #f5f0ff;
+        display: flex;
+        justify-content: center;
+        padding-top: 100px;
+    }
+
+    /* ボタン全体 */
+    .ice-button {
+        position: relative;
+        width: 150px;
+        height: 200px;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+    }
+
+    /* アイス部分 */
+    .ice {
+        position: absolute;
+        width: 110px;
+        height: 110px;
+        background: #ffb6d9;
+        border-radius: 50%;
+        top: 10px;
+        left: 20px;
+        opacity: 0;
+        transform: translateY(-40px);
+        transition: 0.4s ease;
+        box-shadow: inset -10px -10px 0 #ed91bd;
+    }
+
+    /* カップ部分 */
+    .cup {
+        position: absolute;
+        width: 130px;
+        height: 100px;
+        bottom: 0;
+        left: 10px;
+        background: linear-gradient(
+            135deg, #c8a2ff, #9270db
+        );
+        clip-path: polygon(
+            0 0, 100% 0, 85% 100%, 15% 100%
+        );
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: white;
+        font-size: 20px;
+        font-weight: bold;
+    }
+
+    /* 選択されたとき */
+    .ice-button.selected .ice {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* マウスを重ねたとき */
+    .ice-button:hover {
+        transform: scale(1.05);
+    }
+</style>
+</head>
+
+<body>
+
+<button class="ice-button"
+        aria-pressed="false"
+        onclick="selectIce(this)">
+
+    <div class="ice"></div>
+    <div class="cup">SELECT</div>
+
+</button>
+
+<script>
+    function selectIce(button) {
+        const selected = button.classList.toggle("selected");
+        button.setAttribute("aria-pressed", selected);
+    }
+</script>
+
+</body>
+</html>
