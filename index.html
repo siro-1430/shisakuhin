@@ -54,6 +54,7 @@
             background: transparent;
             border: none;
             cursor: pointer;
+            transition: transform 0.2s;
             -webkit-tap-highlight-color: transparent;
         }
 
@@ -66,6 +67,7 @@
             left: 20px;
             border-radius: 50% 50% 35% 35%;
             background: var(--ice-color, #ffb6d9);
+
             box-shadow: inset -10px -10px 0
                         rgba(0, 0, 0, 0.08);
 
@@ -81,7 +83,11 @@
             height: 42px;
             top: -22px;
             background: var(--ice-color);
-            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            clip-path: polygon(
+                50% 0%,
+                0% 100%,
+                100% 100%
+            );
             display: none;
         }
 
@@ -106,7 +112,11 @@
             top: 12px;
             left: 8px;
             background: #ff9eb5;
-            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            clip-path: polygon(
+                50% 0%,
+                0% 100%,
+                100% 100%
+            );
         }
 
         /* レアアイスの場合だけ猫耳表示 */
@@ -164,12 +174,73 @@
         }
 
         /* カップの拡大演出 */
-        .ice-button {
-            transition: transform 0.2s;
-        }
-
         .ice-button.active {
             transform: scale(1.05);
+        }
+
+        /* ========================== */
+        /* 激レアPONアイス専用の設定 */
+        /* ========================== */
+
+        /* PONの文字 */
+        .pon-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+
+            font-size: 30px;
+            font-weight: 900;
+            color: #FFD700;
+
+            -webkit-text-stroke: 1px #9A6500;
+
+            text-shadow:
+                0 0 5px #FFFFFF,
+                0 0 10px #FFD700,
+                0 0 20px #FFD700;
+
+            display: none;
+        }
+
+        /* 激レアの場合のみPONを表示 */
+        .super-rare .pon-text {
+            display: block;
+        }
+
+        /* 激レアアイスの発光演出 */
+        .super-rare.active .ice {
+            animation: superRareGlow 1s infinite alternate;
+        }
+
+        /* 激レアカップを金色に変更 */
+        .super-rare.active .cup {
+            background: linear-gradient(
+                135deg,
+                #FFF0A0,
+                #FFD700,
+                #DAA520
+            );
+        }
+
+        /* 激レアカップの縁 */
+        .super-rare.active .cup-rim {
+            background: #FFD700;
+        }
+
+        /* 金色の発光アニメーション */
+        @keyframes superRareGlow {
+            0% {
+                filter: drop-shadow(0 0 5px #FFD700);
+            }
+
+            50% {
+                filter: drop-shadow(0 0 15px #FFD700);
+            }
+
+            100% {
+                filter: drop-shadow(0 0 25px #FFD700);
+            }
         }
 
         /* スマートフォン用 */
@@ -198,11 +269,19 @@
 
     <script>
 
+        // ==========================
+        // 基本設定
+        // ==========================
+
         // 初期カップ数
         const defaultCount = 5;
 
         // 猫耳アイスの出現確率
-        const rareRate = 0.05;
+        // 激レアを含めて15%
+        const rareRate = 0.15;
+
+        // 激レアPONアイスの出現確率
+        const superRareRate = 0.03;
 
         // アイスの色
         const colors = [
@@ -218,8 +297,13 @@
         const select = document.getElementById("cupCount");
         const container = document.getElementById("container");
 
+        // ==========================
+        // カップ数の選択肢
+        // ==========================
+
         // 1～20の選択肢を作成
         for (let i = 1; i <= 20; i++) {
+
             const option = document.createElement("option");
 
             option.value = i;
@@ -230,32 +314,68 @@
 
         select.value = defaultCount;
 
+        // ==========================
         // アイスを表示
+        // ==========================
+
         function showIce(button) {
 
+            // 既に表示されている場合は何もしない
             if (button.classList.contains("active")) {
                 return;
             }
 
+            // 前回のレア状態をリセット
+            button.classList.remove(
+                "rare",
+                "super-rare"
+            );
+
             // アイスの色をランダムに決定
             const color =
-                colors[Math.floor(Math.random() * colors.length)];
+                colors[Math.floor(
+                    Math.random() * colors.length
+                )];
 
-            button.style.setProperty("--ice-color", color);
+            button.style.setProperty(
+                "--ice-color",
+                color
+            );
 
-            // 猫耳の出現判定
-            const isRare = Math.random() < rareRate;
+            // レア度抽選
+            const random = Math.random();
 
-            button.classList.toggle("rare", isRare);
+            if (random < superRareRate) {
+
+                // 激レアPON猫耳アイス（1%）
+                button.classList.add("rare");
+                button.classList.add("super-rare");
+
+            } else if (random < rareRate) {
+
+                // 通常猫耳アイス（14%）
+                button.classList.add("rare");
+
+            }
+
+            // それ以外は通常アイス（85%）
+
+            // アイスを表示
             button.classList.add("active");
         }
 
+        // ==========================
         // アイスを非表示
+        // ==========================
+
         function hideIce(button) {
             button.classList.remove("active");
         }
 
+        // ==========================
         // カップを作成
+        // ==========================
+
         function createCups(count) {
 
             container.innerHTML = "";
@@ -266,12 +386,21 @@
 
                 button.className = "ice-button";
                 button.type = "button";
-                button.setAttribute("aria-label", "アイス " + i);
+
+                button.setAttribute(
+                    "aria-label",
+                    "アイス " + i
+                );
 
                 button.innerHTML = `
                     <div class="ice">
+
                         <div class="ear ear-left"></div>
+
                         <div class="ear ear-right"></div>
+
+                        <div class="pon-text">PON</div>
+
                     </div>
 
                     <div class="cup-rim"></div>
@@ -282,37 +411,59 @@
                 `;
 
                 // PC：カーソルが乗った時
-                button.addEventListener("pointerenter", (event) => {
-                    if (event.pointerType === "mouse") {
-                        showIce(button);
-                    }
-                });
+                button.addEventListener(
+                    "pointerenter",
+                    (event) => {
 
-                // PC：カーソルが外れた時
-                button.addEventListener("pointerleave", (event) => {
-                    if (event.pointerType === "mouse") {
-                        hideIce(button);
-                    }
-                });
-
-                // スマートフォン：タップ時
-                button.addEventListener("pointerup", (event) => {
-                    if (event.pointerType !== "mouse") {
-
-                        if (button.classList.contains("active")) {
-                            hideIce(button);
-                        } else {
+                        if (event.pointerType === "mouse") {
                             showIce(button);
                         }
 
                     }
-                });
+                );
+
+                // PC：カーソルが外れた時
+                button.addEventListener(
+                    "pointerleave",
+                    (event) => {
+
+                        if (event.pointerType === "mouse") {
+                            hideIce(button);
+                        }
+
+                    }
+                );
+
+                // スマートフォン：タップ時
+                button.addEventListener(
+                    "pointerup",
+                    (event) => {
+
+                        if (event.pointerType !== "mouse") {
+
+                            if (
+                                button.classList.contains("active")
+                            ) {
+
+                                hideIce(button);
+
+                            } else {
+
+                                showIce(button);
+
+                            }
+                        }
+
+                    }
+                );
 
                 // キーボード操作
                 button.addEventListener("focus", () => {
+
                     if (button.matches(":focus-visible")) {
                         showIce(button);
                     }
+
                 });
 
                 button.addEventListener("blur", () => {
@@ -323,9 +474,14 @@
             }
         }
 
+        // ==========================
         // カップ数変更時
+        // ==========================
+
         select.addEventListener("change", () => {
+
             createCups(Number(select.value));
+
         });
 
         // 初期表示
